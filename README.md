@@ -1,81 +1,85 @@
-## Spotify to YouTube Music Sync
-Note : In release section there is with api release also I have updated for the without api so just download this repo .
-Sync your Spotify playlists to YouTube Music automatically.
+# SpotifytoYTMusicSync
 
-## Why this version?
+A local CLI tool to sync Spotify playlists to YouTube Music without requiring Spotify Developer API credentials.
 
-This project has been overhauled for **maximum speed** and **zero friction**:
-- **No Spotify API Keys**: Uses a clean web-scraping engine. No developer account needed.
-- **High-Performance Engine**: Parallel data fetching and multi-threaded sync processing.
-- **Smart Matching**: Uses `RapidFuzz` for 100x faster track identification.
-- **Large Playlist Support**: Robustly handles 1000+ tracks using Spotify's internal Pathfinder API.
+## Overview
 
----
+- **No Spotify API keys required**: Fetches public Spotify playlist data directly without a developer account.
+- **Fuzzy track matching**: Uses `rapidfuzz` to match Spotify tracks against YouTube Music search results.
+- **Duplicate & cache handling**: Skips tracks already present in the target playlist and tracks local sync state in `sync_cache.json`.
+- **Dry-run support**: Preview planned changes before modifying any YouTube Music playlists.
 
-## Quick Start
+## Prerequisites
+
+- Python 3.10+
+- A YouTube Music account
+
+## Installation
 
 ```bash
-# 1. Clone the repository
-git clone https://github.com/kunal-1320/SpotifytoYTMusicSync.git
+git clone https://github.com/kunal1320k/SpotifytoYTMusicSync.git
 cd SpotifytoYTMusicSync
+python -m venv .venv
+```
 
-# 2. Install dependencies
+Activate the virtual environment:
+- **Windows (PowerShell):** `.venv\Scripts\Activate.ps1`
+- **Windows (CMD):** `.venv\Scripts\activate.bat`
+- **macOS / Linux:** `source .venv/bin/activate`
+
+Install dependencies and create your local config:
+
+```bash
 pip install -r requirements.txt
+```
 
-# 3. Create config file
-# Windows: copy config.example.py config.py
-# Mac/Linux: cp config.example.py config.py
+Copy the example configuration:
+- **Windows:** `copy config.example.py config.py`
+- **macOS / Linux:** `cp config.example.py config.py`
 
-# 4. Run the interactive menu
+## Usage
+
+Run the interactive CLI:
+
+```bash
 python app.py
 ```
 
-### Setup Steps:
-1.  **YTMusic Setup** — Authenticate with YouTube Music (simple browser copy-paste).
-2.  **Add Playlist IDs** — Add your Spotify Playlist ID to `config.py`.
-3.  **Sync Now** — Let the multi-threaded engine do the work.
+### 1. Authenticate YouTube Music
+Run `python setup_browser_auth.py` (or select the auth option in `app.py`) and paste your browser request headers:
+- **Firefox:** Copy **Request Headers** from a YouTube Music request in DevTools.
+- **Chrome / Brave:** Copy as **cURL (bash)**.
 
----
+This saves your session locally to `browser_auth.json`.
 
-## Features
+### 2. Configure Playlists
+Edit `config.py` with your Spotify playlist IDs (the ID after `/playlist/` in the URL):
 
-- **Concurrent Engine** — Fetches Spotify and YouTube data in parallel to cut wait times by 50%.
-- **No-API Dependency** — Bypasses official Spotify API limits and premium requirements.
-- **Smart Sync** — Detects duplicates automatically and skips already-synced tracks via local caching.
-- **Auto-Validation** — Identifies broken mappings and detects session expiry automatically.
-- **Dry Run Mode** — Preview exactly what will happen before any changes are made.
-
----
-
-## Detailed Configuration
-
-### 1. YouTube Music Setup
-Run `python setup_browser_auth.py` or use the option in `app.py`.
-- **Firefox:** Copy "Request Headers".
-- **Chrome/Brave:** Copy as "cURL (bash)".
-
-### 2. Playlist Mapping
-Open `config.py` and add your IDs:
 ```python
-SPOTIFY_PLAYLIST_IDS = ['37i9dQZF1DXcBWIGNy_...']
+SPOTIFY_PLAYLIST_IDS = [
+    "37i9dQZF1DXcBWIGoYBM5M",
+]
 
-# OR use Advanced Mapping
+# Optional: map specific Spotify playlists to specific YouTube Music playlists
 PLAYLIST_MAPPING = {
-    "SPOTIFY_ID": "YT_MUSIC_PLAYLIST_ID",
+    # "SPOTIFY_PLAYLIST_ID": "YTMUSIC_PLAYLIST_ID",
 }
 ```
 
----
+### 3. Sync
+Use `app.py` to run a sync or dry-run, or run `sync_playlists.py` directly.
 
 ## Project Structure
 
-- `app.py` — The interactive control center.
-- `sync_playlists.py` — High-performance synchronization engine (Multi-threaded).
-- `setup_browser_auth.py` — Authentication helper for YT Music.
-- `config.py` — Your local configuration (Git-ignored).
-- `utils/` — Logic for scraper clients, UI formatting, and validation.
+- `app.py` — Interactive CLI menu.
+- `sync_playlists.py` — Playlist fetching, matching, and syncing logic.
+- `setup_browser_auth.py` — YouTube Music browser header authentication helper.
+- `create_ytmusic_playlist.py` — Helper to create target YouTube Music playlists.
+- `config_updater.py` — Configuration management utilities.
+- `config.example.py` — Template for `config.py`.
+- `utils/` — Client wrappers, authentication, validation, and CLI UI helpers.
 
-## Security & Privacy
-This tool runs **entirely locally**. No data is ever sent to third-party servers.
-- `browser_auth.json` — Stores your local session (Git-ignored).
-- `sync_cache.json` — Stores your sync history (Git-ignored).
+## Notes
+
+- `config.py`, `browser_auth.json`, `sync_cache.json`, and `sync_log.txt` are git-ignored so local credentials, settings, and runtime state stay on your machine.
+- If you previously used an older API-based release, see the repository Releases page; the `main` branch uses the no-API approach.
